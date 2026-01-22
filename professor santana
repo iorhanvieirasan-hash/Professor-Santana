@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Futsal Trainer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #fff; margin: 0; padding: 20px; }
+    h1, h2 { color: #22c55e; }
+    .card { background: #020617; padding: 16px; border-radius: 10px; margin-bottom: 16px; }
+    input, select, button { padding: 10px; border-radius: 6px; border: none; margin-top: 6px; width: 100%; }
+    button { background: #22c55e; color: #000; font-weight: bold; cursor: pointer; }
+    button:hover { background: #16a34a; }
+    .day { margin-top: 10px; padding: 10px; background: #020617; border-radius: 8px; }
+    .done { text-decoration: line-through; color: #22c55e; }
+  </style>
+</head>
+<body>
+  <h1>🏆 Futsal Trainer</h1>
+
+  <div class="card">
+    <h2>Cadastro do Atleta</h2>
+    <input id="name" placeholder="Seu nome" />
+    <select id="position">
+      <option value="">Selecione sua posição</option>
+      <option value="fixo">Fixo</option>
+      <option value="ala">Ala</option>
+      <option value="pivo">Pivô</option>
+      <option value="goleiro">Goleiro</option>
+    </select>
+    <button onclick="saveUser()">Salvar</button>
+  </div>
+
+  <div class="card" id="routine" style="display:none">
+    <h2>Rotina Semanal</h2>
+    <div id="days"></div>
+  </div>
+
+  <script>
+    const routines = {
+      fixo: {
+        "Segunda": "Marcação + passe curto + resistência",
+        "Quarta": "Treino tático + posicionamento",
+        "Sexta": "Finalização e jogo reduzido"
+      },
+      ala: {
+        "Segunda": "Velocidade + drible",
+        "Quarta": "Finalização + cruzamentos",
+        "Sexta": "Resistência + jogo"
+      },
+      pivo: {
+        "Segunda": "Proteção de bola + finalização",
+        "Quarta": "Força + posicionamento",
+        "Sexta": "Finalizações rápidas"
+      },
+      goleiro: {
+        "Segunda": "Reflexo + queda",
+        "Quarta": "Reposição + agilidade",
+        "Sexta": "Treino completo"
+      }
+    };
+
+    function saveUser() {
+      const name = document.getElementById('name').value;
+      const position = document.getElementById('position').value;
+
+      if (!name || !position) return alert('Preencha tudo!');
+
+      localStorage.setItem('user', JSON.stringify({ name, position }));
+      loadRoutine();
+    }
+
+    function loadRoutine() {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user) return;
+
+      document.getElementById('routine').style.display = 'block';
+      const daysDiv = document.getElementById('days');
+      daysDiv.innerHTML = '';
+
+      const routine = routines[user.position];
+
+      for (let day in routine) {
+        const key = `${day}-${user.position}`;
+        const done = localStorage.getItem(key) === 'true';
+
+        const div = document.createElement('div');
+        div.className = 'day';
+        div.innerHTML = `
+          <strong>${day}</strong><br>
+          <span class="${done ? 'done' : ''}">${routine[day]}</span><br><br>
+          <button onclick="toggle('${key}')">${done ? 'Desmarcar' : 'Concluir treino'}</button>
+        `;
+        daysDiv.appendChild(div);
+      }
+    }
+
+    function toggle(key) {
+      const value = localStorage.getItem(key) === 'true';
+      localStorage.setItem(key, !value);
+      loadRoutine();
+    }
+
+    loadRoutine();
+  </script>
+</body>
+</html>
